@@ -1,0 +1,52 @@
+{
+  "name": "dsh-twin-memory",
+  "version": "0.0.1",
+  "description": "双身长期记忆体（自研 DSH 记忆插件）：原件库 + 时序事实 + 版本化画像 + 本地检索 + 夜班睡眠整理 + 自学习/自判断/自回顾/自进化。",
+  "type": "module",
+  "private": false,
+  "license": "MIT",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "twin-memory": "bin/twin-memory.mjs"
+  },
+  "files": [
+    "lib",
+    "bin",
+    "eval",
+    "scripts",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "examples"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "status": "node bin/twin-memory.mjs status",
+    "eval:gold": "node eval/run-gold.mjs",
+    "e2e:demo": "node eval/e2e-demo.mjs",
+    "privacy:scan": "node scripts/privacy-scan.mjs",
+    "health:check": "node scripts/health-check.mjs",
+    "rollback:injection": "node scripts/rollback-injection.mjs",
+    "export:backup": "node scripts/export-backup.mjs",
+    "restore:drill": "node scripts/restore-drill.mjs",
+    "budget:report": "node scripts/budget-report.mjs",
+    "ledger:due": "node scripts/ledger-due.mjs"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kabuda2004/dsh-twin-memory.git"
+  }
+}

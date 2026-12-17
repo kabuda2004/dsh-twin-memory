@@ -1,0 +1,18 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Unit tests (no runtime npm dependencies)
+        run: node --test
+      - name: Example-data end-to-end smoke (temp dir, no network)
+        run: node eval/e2e-demo.mjs

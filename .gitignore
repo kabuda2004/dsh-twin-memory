@@ -1,0 +1,9 @@
+node_modules/
+*.log
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+data/
+twin-memory/
+.env
+*.bak*

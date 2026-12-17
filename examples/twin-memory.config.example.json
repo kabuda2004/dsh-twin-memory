@@ -1,0 +1,17 @@
+{
+  "_comment": "示例配置：实际字段以 lib/index.js DEFAULTS 为准。dataDir 默认 $DSH_HOME/twin-memory；以下路径仅为示例，请替换。ownerName 是身份/价值观变更与画像确认的唯一批准人（库函数默认 'Owner' 以兼容现网；开源部署请改成你自己的名字并传入 API）。",
+  "ownerName": "Owner",
+  "enabled": false,
+  "injectCards": false,
+  "dataDir": "C:/path/to/dsh-home/twin-memory",
+  "constitutionPath": "C:/path/to/dsh-home/twin-memory/cards/constitution.md",
+  "statusPath": "C:/path/to/dsh-home/twin-memory/cards/status.md",
+  "maxCardsChars": 4000,
+  "maxCardChars": 2000,
+  "cloud": {
+    "_comment": "云只作临时算力：默认不启用；真实调用需显式许可并自行设置 DEEPSEEK_API_KEY 环境变量，切勿写进此文件。",
+    "enabled": false,
+    "baseUrl": "https://api.deepseek.com",
+    "model": "deepseek-chat"
+  }
+}

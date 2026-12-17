@@ -1,0 +1,7 @@
+# dsh-twin-memory bundle patch（自研双身长期记忆插件）
+# name 以本包目录为基准（cordis-plugin-loader 的 new URL(name, baseUrl)）。
+# 默认 enabled:false —— 安装后先影子观察，不改变任何现有提示词/记忆行为。
+# 正式启用/调参在 profile 的 cordis.patch.yml 覆盖本行 config（见 docs/OPERATIONS.md）。
+- insert:
+    - id: twin-memory
+      name: './lib/index.js'
