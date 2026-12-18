@@ -1,70 +1,141 @@
 # dsh-twin-memory
 
-**Local-first, layered long-term memory for DSH (DeepSeek Harness).**
+**A long-term memory body for your digital self — designed to run on your own machine for decades.**
 
-> Originals are evidence. Distilled facts are reviewed knowledge. Versioned profiles hold stable self-description. Derived indexes can be rebuilt from the original event log.
+[![CI](https://github.com/kabuda2004/dsh-twin-memory/actions/workflows/ci.yml/badge.svg)](https://github.com/kabuda2004/dsh-twin-memory/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**Version 0.1.0 · MIT License · Public source release at [the GitHub repository](https://github.com/kabuda2004/dsh-twin-memory).** This is not a claim of production certification or of a finished autonomous self-evolution loop; see *Status and limits* below.
+A local-first, layered long-term memory plugin for [DeepSeek Harness (DSH)](https://github.com/deepseek-ai). Evidence is the source of truth: immutable L0 originals, reconciled L1 facts, versioned L2 profiles, rebuildable indexes, and four self-maintenance ledgers.
 
-## What is in this package
+## Why “another memory plugin” isn't enough
 
-- **L0 originals**: append-only events with redaction/truncation, stored locally in SQLite plus JSONL projections.
-- **L1 facts**: `active` / `archived` / `superseded` / `disputed` lifecycle, evidence labels, source references, and temporal write guards. A newer single-valued observation can supersede older current values and record `valid_to`; late-arriving older snapshots are kept only as superseded history. Same-time conflicts go to the review queue.
-- **L2 profiles**: versioned drafts with line diffs. Confirmation and rollback require the configured owner.
-- **Rebuildable retrieval**: local FTS5 trigram search with a Chinese short-token `LIKE` fallback; indexes can be rebuilt from L0.
-- **Night-shift memory consolidation**: resumable, batched distillation into staging before reconciliation, failure-safe checkpoints, nightly reports, and prompt-level + deterministic guards against transient task-execution/page-snapshot noise. The public core does not call a model by itself; adapters are pluggable and local mock adapters are used by the tests.
-- **Four ledgers**: learning cards, judgments with Brier scoring, self-reviews, and evolution logs with owner authorization guards for layer 0/1 changes.
-- **Self-review runner**: `scripts/cron-self-review.mjs` is included for inspection and offline mock tests. It defaults to read-only `dry-run`, never overwrites an existing review for the same day, and refuses to write on invalid/insufficient model output. `--live` is opt-in and uses an already-authenticated local `mmx` CLI; scheduling and any spend are deployment decisions outside this package.
-- **Operational tooling**: local export/backup with hashes, restore drills with optional index rebuild, read-only health checks, safe rollback helpers, and a dependency-free synthetic seven-step end-to-end demo.
+DSH already has many memory plugins with different features. But they are all, at heart, an advanced notepad. A real brain-like memory body cannot be derived from an advanced notepad: it should persist for decades, never bloat as context grows, and it should **forget, self-reflect, iterate, combine, and distill**.
 
-## Requirements
+“Digital immortality” sounds like sci-fi. Before it can even be discussed, there is a plainer precondition: a memory store that can accompany you for decades — living on your own machine, not on any company's servers, surviving model turnover and product shutdowns. That is what this project is building first. It is a direction, not a promise: what this repository delivers today is a memory layer that is **preservable, restorable, and auditable**. Without that layer, nothing else follows.
 
-- Node.js **24 or newer** (`node:sqlite` is built in).
-- Zero runtime npm dependencies.
-- No cloud service is required by the core library, the tests, or the synthetic end-to-end demo.
-- Optional: a DSH profile (web/headless) if you want to load it as a plugin, and your own model adapter/CLI credentials for cloud-assisted extraction or live self-review. Nothing in this repository contains credentials.
+## Three design goals
+
+### 1. A memory body that lasts decades
+
+- **Data lives on your machine.** Node 24 built-in SQLite (`node:sqlite`), zero runtime npm dependencies. Open formats: SQLite + append-only JSONL projections.
+- **Rebuildable everything.** Indexes are derived and can be rebuilt from originals (`reindex`); export/restore are rehearsed as drills, not hopes (`export-backup` / `restore-drill`).
+- **Reversible by design.** Capture, injection, and profile changes all have rollback paths. A system meant to run for decades must assume it will be broken and repaired.
+
+### 2. Borrow the human memory system wherever possible
+
+The brain has run a memory system for millions of years; we saw no reason to reinvent it:
+
+| Human memory mechanism | dsh-twin-memory implementation |
+|---|---|
+| Experiences themselves cannot be rewritten | **Immutable L0 originals** — redacted, truncated-at-ingest, hash-addressed; bad summaries never corrupt the source |
+| Hippocampal buffer → long-term consolidation | **Staging → L1 timeline facts** with evidence labels, temporal write guards, and an active/superseded/disputed lifecycle |
+| Sleep replays and consolidates the day | **Nightly distillation** (batched, resumable, failure-safe): cloud model as temporary compute only via pluggable adapters, text redacted before it leaves the machine; the public core never calls a model by itself |
+| Forgetting is a feature: faded but recallable | **Retrieval decay + low-confidence hints** — rarely-hit items sink, nothing is deleted |
+| Episodic memory returns to the scene | **`twin_recall` → `twin_expand`**: fragment first, then the original text plus neighboring events from the same session |
+| Semantic memory slowly updates “who I am” | **Versioned L2 profiles** with line diffs; identity/preference changes require owner confirmation, old versions kept |
+| Metacognition: what I judged and how often I was right | **Four ledgers** (learning / judgment with Brier scoring / self-review / evolution) with owner-authorization guards on identity-level changes |
+| A Chinese native speaker's recall | **FTS5 trigram + 2-character LIKE fallback**, query decomposition and reranking — no embedding API, no cloud |
+
+### 3. Merge human memory and agent working memory
+
+This is what sets it apart: it is not only an agent's work journal — it is also a home for *your* memory.
+
+- **Agent side:** session events are captured into L0 automatically (with redaction and size caps);
+- **Human side:** your old notes and Markdown memory files can be imported read-only (`import-legacy`, dry-run first, idempotent chunks);
+- **Owner in the loop:** profile/identity changes always require the owner's confirmation (`ownerName` / `DSH_TWIN_OWNER_NAME`) — the machine never decides who you are.
+
+Both sides flow into one store, one retrieval, one distillation pipeline. If “distilling myself into the digital world” ever becomes real, it will need exactly this: a continuous, verifiable, original-backed memory asset.
+
+## Architecture in one picture
+
+```
+ session events ──┐                          ┌─ L1 facts (temporal, evidence-labeled)
+                  ├─► redact ► L0 originals ─┼─ L2 profiles (versioned, owner-confirmed)
+ legacy import ───┘   (immutable)           ├─ four ledgers (learn/judge/review/evolve)
+                  nightly distillation ─────┘   ▲
+                                                 └── cards (constitution/status) ──► budgeted prompt injection
+```
+
+## What the agent gets
+
+- `twin_recall` — search the L0 store by keyword (FTS5 trigram + 2-char fallback, decomposition + rerank, low-confidence warning), or walk a **timeline** by date range;
+- `twin_expand` — fetch the full original of any recalled event, plus neighboring events from the same session (provenance, not vibes);
+- `twin_memory_status` — capture volume, store size, schema version, ledger counts;
+- constitution/status **cards** injected into the system prompt within a fixed budget (off by default).
 
 ## Quick start
 
-```powershell
-node --test                         # 78 tests; temporary directories only
-node eval/e2e-demo.mjs              # synthetic 7-step demo; temp dir, no network, no production data
-node scripts/health-check.mjs --data-dir <yourDataDir>       # read-only integrity/index check
-node scripts/restore-drill.mjs --from <exportDir> --drop-index   # restore + rebuild in a temporary copy
+Requirements: Node ≥ 24 (built-in `node:sqlite`). Zero runtime npm dependencies; the public core never calls a model by itself.
+
+```sh
+# tests (all in temp dirs, nothing touches your data)
+node --test
+
+# end-to-end demo in a temp dir (no network, no production data)
+node eval/e2e-demo.mjs
+
+# inspect a store
+node bin/twin-memory.mjs status --data-dir <DATA_DIR>
+
+# rebuild derived indexes from originals
+node bin/twin-memory.mjs reindex --data-dir <DATA_DIR>
+
+# import your old Markdown memories (read-only source, dry-run first)
+node bin/twin-memory.mjs import-legacy --dry-run
+node bin/twin-memory.mjs import-legacy --data-dir <DATA_DIR>
+
+# integrity / restore drills
+node scripts/health-check.mjs --data-dir <DATA_DIR>
+node scripts/restore-drill.mjs --from <exportDir> --drop-index
 ```
 
-See `examples/README.md` for a placeholder configuration and starter cards. Copy the examples out of the package tree into your own data directory before editing them.
+### Install as a DSH plugin
 
-**Set your own owner.** The configured owner (for profile confirmation and layer 0/1 evolution approval) can be set with the `DSH_TWIN_OWNER_NAME` environment variable, or passed explicitly as `ownerName` / `approvedBy` to the relevant APIs. No personal name is required by the core design.
+The plugin ships with `enabled: false` and `injectCards: false` — after install it is dormant: no listeners, no tools, no store. Enable it in your profile patch (see [docs/OPERATIONS.md](docs/OPERATIONS.md)) and start with shadow capture (`capture: true, injectCards: false`) before turning anything on. Installation, enable/disable, rollback, and post-uninstall reads are all covered in the docs.
 
-**Make it yours.** `lib/synonyms.mjs` is intentionally an empty query-synonym table in the public package. Deployments can add their own domain-specific groups there without putting personal context in core code or upstream.
+## Documentation
 
-## Data boundary and privacy
+- [docs/OPERATIONS.md](docs/OPERATIONS.md) — install / enable / disable / rollback / backup / config keys / legacy import
+- [docs/HANDOFF.md](docs/HANDOFF.md) — code map, CLI cheat sheet, testing, honest known-limits list
+- [CHANGELOG.md](CHANGELOG.md) — what changed between releases
+- [examples/](examples/) — placeholder constitution card, status card, and config (never put real cards or data here)
 
-- Runtime data belongs under a user-chosen data directory (for example `$DSH_HOME/twin-memory`) and is never part of this package.
-- This repository contains **no** production databases, JSONL event logs, real cards, real evaluation sets or reports, credentials, or local environment configuration.
-- Tests use synthetic scenarios in temporary directories; personal evaluation sets and production reports stay private.
-- Cloud adapters send redacted/truncated text when explicitly invoked; the core does not require any cloud account.
-- `scripts/cron-self-review.mjs` is shipped as tooling for trusted local deployments: it is not a hosted service and is not enabled by installation.
+## Status (honest)
 
-## Status and limits (read before adopting)
+- **v0.1.0**, early but end-to-end: L0 capture, recall/expand/status tools, card injection, nightly distillation, self-review runner, four ledgers, legacy import, export/restore drills.
+- 78 tests pass (including negative cases: future-schema rejection, temporal write guards, owner-authorization guards, noise demotion, reasoning-block leakage), plus a synthetic 7-step demo.
+- Retrieval generalisation is validated only on small samples; the four-ledger loops (especially evolution and automated self-review) need more nights of evidence. It is infrastructure, not a silver bullet.
+- Roadmap: retrieval evaluation harness, packaging/distribution, richer distillation quality gates, cross-device restore rehearsal.
 
-- **Works end-to-end for local capture, search, fact reconciliation, ledgers, profiles and drills.** The automated suite covers 78 cases including negative/guard tests, and the synthetic demo passes seven steps.
-- **Not a finished product or certified release.** Retrieval generalisation has been tested on small private sets only; exact expected behaviour on your domain is not proven by this repository.
-- **Temporal facts are intentionally conservative.** Unparseable/missing times, multiple values, and same-time conflicts are not auto-overwritten; residual duplicates from imported history may need human review.
-- **Memory is not judgment.** A recorded fact or draft is not an approved decision. Layer 0/1 changes and profile confirmation require the owner; evolution entries stay `trial` until evidence justifies adoption.
-- **No default scheduler or cloud keys.** Running nightly jobs, self-review scheduling, backups and chosen model providers are deployment choices. See `examples/README.md` for starter configuration and operational boundaries in this package.
-- **npm registry:** this release is distributed from the GitHub repository. `package.json` is marked `"private": false` to keep packaging open, but no npm registry publication is implied.
+## Privacy stance
 
-## Tests
+- Runtime data (`dataDir`) never enters the repository; examples are placeholders.
+- Cloud adapters are pluggable and send redacted/truncated text only when explicitly invoked; the core library and tests need no cloud account.
+- Run `npm run privacy:scan` before sharing anything derived from this repo.
 
-```text
-node --test  → 78 pass, 0 fail (Node 24)
-node eval/e2e-demo.mjs → ok=true, 7 steps (temp dir, no network)
-```
+## Feedback we want
 
-The test suite includes evidence-label downgrading, temporal write guards, review/no-overwrite self-review behaviour, owner-authorization guards and local-only data handling.
+1. **Decades scale** — what is missing in formats, export/restore, and privacy before anyone entrusts decades of memory to it?
+2. **Human-memory mapping** — which mappings are wrong, and which human mechanisms are missing (emotional weighting, associative activation, active forgetting)?
+3. **Human + agent confluence** — what would you hand over to it, and what must never be decided by a machine?
 
-## License and contributions
+Issues and PRs welcome. If something is wrong, tell us straight — this memory body is meant to last, so the earlier it gets corrected, the better.
 
-MIT. See [LICENSE](LICENSE). Issues and pull requests are welcome via the GitHub repository. Please do not include real personal memories, credentials, or private evaluation data in issues.
+## License
+
+MIT
+
+---
+
+## 中文说明
+
+**给数字版的自己，装一套能陪你几十年的本地记忆体。**
+
+“数字永生”听起来像科幻，但它有一个朴素的前置条件：一个一直在你自己手里、不寄存在任何公司服务器上、不因模型换代而作废的记忆体。这个项目就是先把这个“记忆层”做成**可保存、可恢复、可审计**的——方向而非承诺。
+
+- **证据优先**：一切先落成不可变的 L0 原件（脱敏、截断、可回溯）；L1 事实带证据标签与时间写入保护（active/superseded/disputed 生命周期）；L2 画像需本人确认、旧版本保留——错了也不污染源头；
+- **借用人类记忆机制**：睡眠巩固→夜班蒸馏（可插拔适配器，送云前先脱敏，核心库自己不调模型）；遗忘→检索降权而非删除；情景记忆→先召回片段、再取回原文；语义记忆→版本化画像；元认知→四本账（学习/判断/自省/进化）+ Brier 校准分；
+- **人机记忆合流**：Agent 的会话事件自动入库，你的旧 Markdown 记忆只读导入，同一个库、同一套检索、同一条蒸馏管线；
+- **本地优先**：Node 24 内置 SQLite，零运行时 npm 依赖，核心库不调云端；
+- **为中文检索设计**：FTS5 trigram + 两字词兜底，长问句自动拆词召回并重排。
+
+当前状态：v0.1.0，端到端可跑，78 个测试通过（含负向用例）+ 7 步合成演示；检索泛化仍待真实任务持续验证。详见上方英文说明与 `docs/`。欢迎按三个设计目标提建议——这份记忆体要陪很久，越早被拍砖越好。

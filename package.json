@@ -1,7 +1,7 @@
 {
   "name": "dsh-twin-memory",
   "version": "0.1.0",
-  "description": "Twin Memory: local-first layered long-term memory for DSH (originals, temporal facts, versioned profiles, rebuildable indexes).",
+  "description": "Twin Memory: local-first layered long-term memory for DSH — immutable L0 originals, temporal facts, versioned profiles, nightly consolidation; built to accompany a digital self for decades.",
   "type": "module",
   "private": false,
   "license": "MIT",
@@ -23,6 +23,7 @@
     "scripts/restore-drill.mjs",
     "scripts/health-check.mjs",
     "scripts/rollback-injection.mjs",
+    "scripts/privacy-scan.mjs",
     "eval/e2e-demo.mjs",
     "README.md",
     "CHANGELOG.md",
@@ -35,7 +36,8 @@
     "export:backup": "node scripts/export-backup.mjs",
     "restore:drill": "node scripts/restore-drill.mjs",
     "health:check": "node scripts/health-check.mjs",
-    "rollback:injection": "node scripts/rollback-injection.mjs"
+    "rollback:injection": "node scripts/rollback-injection.mjs",
+    "privacy:scan": "node scripts/privacy-scan.mjs"
   },
   "engines": {
     "node": ">=24.0.0"
