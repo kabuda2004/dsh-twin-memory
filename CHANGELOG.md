@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1 — 2026-12-18
+
+### Documentation and onboarding
+
+- Fixed a broken pointer in `examples/README.md` to a file that is not shipped in the public package.
+- Added an isolated DSH-plugin trial walkthrough to the README (fresh test profile, `dsh plugin add link`, minimal patch, `--dump-config` check, and removal). A real model turn still requires the adopter's own DSH provider configuration.
+- Clarified that new deployments must set their own `ownerName` / `DSH_TWIN_OWNER_NAME`; examples remain placeholders only.
+- Test count in public docs updated to match the exported suite: **84 tests**, including the read-only multi-night/trial observation helpers and timeline-mode coverage. No new commercial hosted service, cloud credential, scheduler, or model call is enabled by installation.
+
 ## 0.1.0 — 2026-12-18
 
 First public release of the local-first layered memory plugin for DSH.
