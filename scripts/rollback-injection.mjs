@@ -1,7 +1,10 @@
 #!/usr/bin/env node
-/** p5-1 人工/应急回滚：把 web profile cordis.patch.yml 里 twin-memory 的 injectCards 改回 false（旧体系原样保留）。
- * 只改这一行，写前备份；不自动重启 web。用法：
- *   node scripts/rollback-injection.mjs [--config <cordis.patch.yml>] [--reason "..."] [--dry-run]
+/** p5-1 人工/应急回滚：把 web profile cordis.patch.yml 里 twin-memory 的 injectCards 改回 false（停用 twin 卡片/工具；旧 KEY 摘要与 memory-global 停用状态不由本脚本恢复）。
+ * 只改这一行，写前备份；DSH 配置监听会热重载（若未生效则重启 web）。用法：
+ *   node scripts/rollback-injection.mjs --dry-run [--config <cordis.patch.yml>] [--reason "..."]
+ *   node scripts/rollback-injection.mjs --reason "异常原因"（会真实改配置）
+ *   node scripts/rollback-injection.mjs --help
+ * 注意：不支持 --help 之外的未知参数；--help 只显示帮助，绝不改文件。
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -25,6 +28,10 @@ export function rollbackInjectionConfig(text) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const args = process.argv.slice(2);
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log('用法: node scripts/rollback-injection.mjs [--dry-run] [--config <cordis.patch.yml>] [--reason "原因"]\n只把 twin-memory.injectCards 改为 false（停用 twin 卡片/工具），写前备份。\n切流前的 memory-global/KEY 全量配置请用 rollback-cutover.mjs 恢复；--help 不会修改任何文件。');
+    process.exit(0);
+  }
   const opt = (name, fallback) => { const i = args.indexOf(name); return i >= 0 && args[i + 1] ? args[i + 1] : fallback; };
   const dshHome = process.env.DSH_HOME || path.join(os.homedir(), '.dsh');
   const config = path.resolve(opt('--config', path.join(dshHome, 'profiles', 'web', 'cordis.patch.yml')));
@@ -41,7 +48,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
       fs.writeFileSync(tmp, text, 'utf8');
       fs.renameSync(tmp, config);
     }
-    console.log(JSON.stringify({ ok: true, changed: changed > 0, dryRun: dry, config, backup, reason, note: changed > 0 && !dry ? '已改 injectCards:false；需重启 web 生效（旧注入体系仍在）' : (changed > 0 ? 'dry-run：将关闭注入' : 'injectCards 已是 false，无需改动') }, null, 2));
+    console.log(JSON.stringify({ ok: true, changed: changed > 0, dryRun: dry, config, backup, reason, note: changed > 0 && !dry ? '已改 injectCards:false；热重载后 twin 卡片/工具停用（必要时重启 web）。旧 KEY 摘要与 memory-global 停用状态不变；要回退整个切流请用 rollback-cutover.mjs' : (changed > 0 ? 'dry-run：将关闭 twin 卡片/工具注入（未改文件）' : 'injectCards 已是 false，无需改动') }, null, 2));
   } catch (e) {
     console.error(JSON.stringify({ ok: false, error: e.message, code: e.code || null }));
     process.exit(1);

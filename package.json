@@ -1,7 +1,7 @@
 {
   "name": "dsh-twin-memory",
-  "version": "0.0.1",
-  "description": "双身长期记忆体（自研 DSH 记忆插件）：原件库 + 时序事实 + 版本化画像 + 本地检索 + 夜班睡眠整理 + 自学习/自判断/自回顾/自进化。",
+  "version": "0.1.0",
+  "description": "Twin Memory: local-first layered long-term memory for DSH (originals, temporal facts, versioned profiles, rebuildable indexes).",
   "type": "module",
   "private": false,
   "license": "MIT",
@@ -17,25 +17,25 @@
   "files": [
     "lib",
     "bin",
-    "eval",
-    "scripts",
-    "cordis.patch.yml",
+    "examples",
+    "scripts/ledger-due.mjs",
+    "scripts/export-backup.mjs",
+    "scripts/restore-drill.mjs",
+    "scripts/health-check.mjs",
+    "scripts/rollback-injection.mjs",
+    "eval/e2e-demo.mjs",
     "README.md",
-    "LICENSE",
-    "examples"
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "scripts": {
     "test": "node --test",
-    "status": "node bin/twin-memory.mjs status",
-    "eval:gold": "node eval/run-gold.mjs",
-    "e2e:demo": "node eval/e2e-demo.mjs",
-    "privacy:scan": "node scripts/privacy-scan.mjs",
-    "health:check": "node scripts/health-check.mjs",
-    "rollback:injection": "node scripts/rollback-injection.mjs",
+    "e2e": "node eval/e2e-demo.mjs",
+    "ledger:due": "node scripts/ledger-due.mjs",
     "export:backup": "node scripts/export-backup.mjs",
     "restore:drill": "node scripts/restore-drill.mjs",
-    "budget:report": "node scripts/budget-report.mjs",
-    "ledger:due": "node scripts/ledger-due.mjs"
+    "health:check": "node scripts/health-check.mjs",
+    "rollback:injection": "node scripts/rollback-injection.mjs"
   },
   "engines": {
     "node": ">=24.0.0"
@@ -45,8 +45,22 @@
       "patch": "./cordis.patch.yml"
     }
   },
+  "keywords": [
+    "dsh",
+    "memory",
+    "long-term-memory",
+    "sqlite",
+    "fts5",
+    "local-first",
+    "personal-ai"
+  ],
+  "author": "Twin Memory Contributors",
+  "homepage": "https://github.com/kabuda2004/dsh-twin-memory#readme",
+  "bugs": {
+    "url": "https://github.com/kabuda2004/dsh-twin-memory/issues"
+  },
   "repository": {
     "type": "git",
-    "url": "https://github.com/kabuda2004/dsh-twin-memory.git"
+    "url": "git+https://github.com/kabuda2004/dsh-twin-memory.git"
   }
 }

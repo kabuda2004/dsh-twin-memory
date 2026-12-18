@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-const dataDir = process.argv.includes('--data-dir') ? process.argv[process.argv.indexOf('--data-dir') + 1] : (process.env.TWIN_DATA_DIR || '<DATA_DIR>');
+const dataDir = process.argv.includes('--data-dir') ? process.argv[process.argv.indexOf('--data-dir') + 1] : (process.env.TWIN_DATA_DIR || 'C:/DS/dsh-home/twin-memory');
 const dbPath = path.join(dataDir, 'twin.sqlite');
 const out = { ok: false, dataDir, checkedAt: new Date().toISOString(), warnings: [] };
 let db;

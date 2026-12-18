@@ -10,7 +10,7 @@
    - `examples/cards/status.md` → `<dataDir>/cards/status.md`
    然后按你自己/使用者本人确认的内容改写；身份内核变更须本人批准。
 3. 参考 `twin-memory.config.example.json` 的字段在 DSH profile 的 `cordis.patch.yml` 里配置 `dataDir` / `constitutionPath` / `statusPath` / `enabled` / `injectCards`。
-   - `ownerName` 是身份/价值观变更（layer 0/1）与画像确认的唯一批准人。库函数默认 `'Owner'` 以兼容现网；开源部署请改成你自己的名字，并在调用 `addEvolutionLog`/`transitionEvolution`/`confirmProfileVersion`/`buildQuarterlyStats` 时传入同一个 `ownerName`。
+   - `ownerName` 是身份/价值观变更（layer 0/1）与画像确认的唯一批准人。库函数默认从环境变量 `DSH_TWIN_OWNER_NAME` 读取（未设置时保留旧默认以兼容现网；示例配置使用占位 `Owner`）。开源部署请设置该环境变量或在调用 `addEvolutionLog`/`transitionEvolution`/`confirmProfileVersion`/`buildQuarterlyStats` 时传入同一个 `ownerName`；不要依赖源码里的旧名字。
    - 默认 `enabled:false`、`injectCards:false`：不碰磁盘、不注入。
    - 启用后先跑影子采集，确认 `state/plugin-build.json` 出现并检查 `twin_memory_status`。
 4. 导入旧 Markdown 记忆（可选，只读源文件）：`node bin/twin-memory.mjs import-legacy --dry-run` 先看，再执行。

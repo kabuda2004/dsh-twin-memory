@@ -37,7 +37,7 @@ test('night: 无 extractor → partial、不推进断点、不写 staging；prev
 test('night: 正常抽取 → staging 原子落盘、推进断点、第二次 already_done 不重复调用', async () => {
   const { dir, store, close } = setup();
   let calls = 0;
-  const extractor = { name: 'fake-v1', async extract({ events }) { calls += 1; assert.equal(events.length, 3); assert.deepEqual(events.map((e) => e.eventId), ['e1', 'e2', 'e4']); return { facts: [{ subject: 'OWNER', predicate: 'said', object: '先调研再定方案', evidence_level: 'verbatim', source_refs: ['e2'] }] }; } };
+  const extractor = { name: 'fake-v1', async extract({ events }) { calls += 1; assert.equal(events.length, 3); assert.deepEqual(events.map((e) => e.eventId), ['e1', 'e2', 'e4']); return { facts: [{ subject: '示例用户', predicate: 'said', object: '先调研再定方案', evidence_level: 'verbatim', source_refs: ['e2'] }] }; } };
   try {
     const r = await runNight({ store, dataDir: dir, extractor, now: new Date(2026, 11, 17, 19, 40, 0) });
     assert.equal(r.status, 'done');

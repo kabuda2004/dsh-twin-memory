@@ -1,0 +1,10 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import { TwinStore } from '../lib/store.mjs'; import { reconcileFacts } from '../lib/facts.mjs';
+test('facts: 标点/那个/的/你 差异的近重复直接按 duplicate 跳过，不产生冲突', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'twin-dup-')); const s = new TwinStore({ dataDir: dir }).open();
+  try { const r1 = reconcileFacts(s, [{ subject: '风险', predicate: '定义', object: '磁盘写满（你的数据增长过快），导致备份失败。', source_refs: ['e1'] }]); assert.equal(r1.inserted, 1); const r2 = reconcileFacts(s, [{ subject: '风险', predicate: '定义', object: '磁盘写满（数据增长过快），导致备份失败', source_refs: ['e1'] }]); assert.equal(r2.duplicates, 1); assert.equal(r2.conflicts, 0); const r3 = reconcileFacts(s, [{ subject: '示例对象', predicate: '关系', object: '之前联系过的那个负责人', source_refs: ['e1'] }]); assert.equal(r3.inserted, 1); const r4 = reconcileFacts(s, [{ subject: '示例对象', predicate: '关系', object: '之前联系过的负责人', source_refs: ['e1'] }]); assert.equal(r4.duplicates, 1); } finally { s.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+});
+test('facts: 多值谓词「发现」两条不同 object 不判冲突；单值谓词仍判冲突', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'twin-facts-')); const s = new TwinStore({ dataDir: dir }).open();
+  try { const r1 = reconcileFacts(s, [{ subject: '实测', predicate: '发现', object: 'A', evidence_level: 'observed', source_refs: ['e1'] }]); assert.equal(r1.inserted, 1); const r2 = reconcileFacts(s, [{ subject: '实测', predicate: '发现', object: 'B', evidence_level: 'observed', source_refs: ['e1'] }]); assert.equal(r2.inserted, 1); assert.equal(r2.conflicts, 0); const r3 = reconcileFacts(s, [{ subject: '示例配置', predicate: '阈值', object: 'A', source_refs: ['e1'] }]); assert.equal(r3.inserted, 1); const r4 = reconcileFacts(s, [{ subject: '示例配置', predicate: '阈值', object: 'B', source_refs: ['e1'] }]); assert.equal(r4.conflicts, 1); } finally { s.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+});

@@ -17,7 +17,7 @@ test('profile_versions: draft 自动算 diff → 只能 Owner 确认 → 新版�
     assert.throws(() => confirmProfileVersion(store, d1.id, { approvedBy: '无限' }), (e) => e.code === 'AUTH_REQUIRED');
     assert.throws(() => confirmProfileVersion(store, d1.id, {}), (e) => e.code === 'AUTH_REQUIRED');
     assert.equal(listProfileVersions(store, { status: 'draft' }).length, 1);
-    const c1 = confirmProfileVersion(store, d1.id, { approvedBy: 'owner', now: new Date(2026, 11, 17, 11, 0, 0) });
+    const c1 = confirmProfileVersion(store, d1.id, { approvedBy: 'Owner', now: new Date(2026, 11, 17, 11, 0, 0) });
     assert.equal(c1.status, 'confirmed'); assert.equal(c1.approved_by, 'Owner');
     assert.equal(getActiveProfile(store, 'self').version, '2026-12');
     // 新版本 draft 基于已确认版本算 diff
@@ -44,8 +44,8 @@ test('profile_versions: draft 自动算 diff → 只能 Owner 确认 → 新版�
     assert.throws(() => createProfileDraft(store, { profile: 'self', version: '1', snapshot_md: ' ' }), /snapshot_md 必填/);
     // 去个人化：ownerName 可配置（默认 Owner 兼容）
     const od = createProfileDraft(store, { profile: 'demo2', version: '1', snapshot_md: '示例画像' });
-    assert.throws(() => confirmProfileVersion(store, od.id, { approvedBy: 'SomeoneElse', ownerName: 'Owner' }), (e) => e.code === 'AUTH_REQUIRED');
-    const oc = confirmProfileVersion(store, od.id, { approvedBy: 'owner', ownerName: 'Owner' });
-    assert.equal(oc.status, 'confirmed'); assert.equal(oc.approved_by, 'Owner');
+    assert.throws(() => confirmProfileVersion(store, od.id, { approvedBy: 'Owner', ownerName: 'CustomOwner' }), (e) => e.code === 'AUTH_REQUIRED');
+    const oc = confirmProfileVersion(store, od.id, { approvedBy: 'customowner', ownerName: 'CustomOwner' });
+    assert.equal(oc.status, 'confirmed'); assert.equal(oc.approved_by, 'CustomOwner');
   } finally { close(); }
 });

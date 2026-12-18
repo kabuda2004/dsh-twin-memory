@@ -90,8 +90,8 @@ test('进化账授权护栏：layer 2 低风险可自动 trial/adopted；layer 0
     assert.equal(listEvolutionLog(store, { status: 'adopted' }).length, 1);
     // 去个人化：ownerName 可配置（默认 Owner 保持兼容）
     const custom = addEvolutionLog(store, { layer: 1, title: '示例：改铁律', proposal: 'x' });
-    assert.throws(() => transitionEvolution(store, custom.id, { to: 'trial', approvedBy: 'SomeoneElse', ownerName: 'Owner' }), (e) => e.code === 'AUTH_REQUIRED');
-    const ok = transitionEvolution(store, custom.id, { to: 'trial', approvedBy: 'owner', ownerName: 'Owner' });
-    assert.equal(ok.status, 'trial'); assert.equal(ok.approved_by, 'Owner');
+    assert.throws(() => transitionEvolution(store, custom.id, { to: 'trial', approvedBy: 'Owner', ownerName: 'CustomOwner' }), (e) => e.code === 'AUTH_REQUIRED');
+    const ok = transitionEvolution(store, custom.id, { to: 'trial', approvedBy: 'customowner', ownerName: 'CustomOwner' });
+    assert.equal(ok.status, 'trial'); assert.equal(ok.approved_by, 'CustomOwner');
   } finally { close(); }
 });

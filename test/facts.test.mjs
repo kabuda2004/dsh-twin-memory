@@ -15,7 +15,7 @@ test('facts: 新增去重；同主谓不同宾记 disputed + review_queue，旧 
     const now = new Date(2026, 11, 17, 23, 40, 0);
     const a = reconcileFacts(store, [{ subject: 'Owner', predicate: '复盘日', object: '周五晚上', evidence_level: 'observed', confidence: 0.8, source_refs: ['e1'], tags: ['习惯'] }], { now, runId: 'night-a' });
     assert.equal(a.inserted, 1); assert.equal(a.conflicts, 0);
-    const b = reconcileFacts(store, [{ subject: 'owner', predicate: '复盘日', object: '周日下午', evidence_level: 'observed', confidence: 0.7, source_refs: ['e2'] }], { now, runId: 'night-b' });
+    const b = reconcileFacts(store, [{ subject: 'Owner', predicate: '复盘日', object: '周日下午', evidence_level: 'observed', confidence: 0.7, source_refs: ['e2'] }], { now, runId: 'night-b' });
     assert.equal(b.duplicates, 0); assert.equal(b.conflicts, 1); assert.equal(b.reviewQueued, 1);
     const all = listFacts(store, { limit: 10 });
     assert.equal(all.length, 2);
