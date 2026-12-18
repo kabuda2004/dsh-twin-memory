@@ -97,6 +97,7 @@ The plugin ships with `enabled: false` and `injectCards: false` — after instal
 - [docs/OPERATIONS.md](docs/OPERATIONS.md) — install / enable / disable / rollback / backup / config keys / legacy import
 - [docs/HANDOFF.md](docs/HANDOFF.md) — code map, CLI cheat sheet, testing, honest known-limits list
 - [CHANGELOG.md](CHANGELOG.md) — what changed between releases
+- **Retrieval eval dataset** — a fully synthetic zh/en benchmark (100 events, 37 queries) for regression-testing local-first memory retrieval: https://huggingface.co/datasets/kabuda2004/dsh-twin-memory-retrieval-eval
 - [examples/](examples/) — placeholder constitution card, status card, and config (never put real cards or data here)
 
 ## Status (honest)
