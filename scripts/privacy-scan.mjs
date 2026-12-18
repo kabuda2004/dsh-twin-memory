@@ -13,7 +13,7 @@ const SKIP = new Set(['.git', 'node_modules', 'data', '.env']);
 const TEXT_EXT = new Set(['.md', '.mjs', '.js', '.json', '.yml', '.yaml', '.txt', '.html']);
 
 // 已知的假夹具值：测试文件里的占位密钥不应被误报。
-const IGNORE_SUBSTRINGS = ['abcdefghijklmnopqrstuvwxyz', 'test-key', 'hunter2', 'mock.local', 'REDACTED'];
+const IGNORE_SUBSTRINGS = ['abcdefghijklmnopqrstuvwxyz', 'test-key', 'hunter2', 'mock.local', 'REDACTED', 'example.com', 'example.org'];
 
 const PATTERNS = [
   [/C:\\DS\\/i, 'personal absolute path (C:\\DS\\)'],
