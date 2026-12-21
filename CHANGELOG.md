@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.2 — 2026-12-21
+
+### Retrieval and freshness
+
+- L1 search now weights direct query terms above optional synonym expansions, and favors object/predicate matches over subject-only matches so answer-bearing facts are less likely to be crowded out.
+- Added a short per-store cache for active fact rows; the cache invalidates when facts are reconciled. This reduces repeated-query latency without changing stored data.
+- Volatile current-state facts prefer newer `valid_from` snapshots on score ties. Historical snapshots remain stored; this release does not mass-archive existing facts.
+
+### Capture hygiene
+
+- Live capture can strip runtime wrapper noise (`goal_round` and `system-reminder` blocks) and fixed assistant boilerplate prefixes before L0 insertion. The filter is opt-in for live capture; `normalizeDshEvent` default behavior remains backward-compatible for existing ingestion/tests.
+
+### Public package notes
+
+- Deployment-specific synonym groups remain intentionally empty in the public package; adopters can add their own groups in `lib/synonyms.mjs`.
+- Evaluation sets, production databases, personal reports and private release material remain excluded.
+- The exported public suite covers these changes; no hosted service or credential is required.
+
 ## 0.1.1 — 2026-12-18
 
 ### Documentation and onboarding

@@ -1,6 +1,6 @@
 {
   "name": "dsh-twin-memory",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Twin Memory: local-first layered long-term memory for DSH — immutable L0 originals, temporal facts, versioned profiles, nightly consolidation; built to accompany a digital self for decades.",
   "type": "module",
   "private": false,

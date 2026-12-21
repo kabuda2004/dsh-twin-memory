@@ -102,8 +102,8 @@ The plugin ships with `enabled: false` and `injectCards: false` — after instal
 
 ## Status (honest)
 
-- **v0.1.1**, early but end-to-end: L0 capture, recall/expand/status tools, card injection, nightly distillation, self-review runner, four ledgers, legacy import, export/restore drills.
-- 84 tests pass (including negative cases: future-schema rejection, temporal write guards, owner-authorization guards, noise demotion, reasoning-block leakage), plus a synthetic 7-step demo.
+- **v0.1.2**, early but end-to-end: L0 capture, recall/expand/status tools, card injection, nightly distillation, self-review runner, four ledgers, legacy import, export/restore drills. This patch improves L1 ranking (direct terms over optional synonym expansion, answer-bearing object/predicate matches), volatile-fact tie-breaking toward newer snapshots, short-TTL active-fact caching, and opt-in live-capture noise filtering.
+- 86 tests pass (including negative cases: future-schema rejection, temporal write guards, owner-authorization guards, noise demotion, reasoning-block leakage, and runtime-wrapper filtering), plus a synthetic 7-step demo.
 - Retrieval generalisation is validated only on small samples; the four-ledger loops (especially evolution and automated self-review) need more nights of evidence. It is infrastructure, not a silver bullet.
 - Roadmap: retrieval evaluation harness, packaging/distribution, richer distillation quality gates, cross-device restore rehearsal.
 
