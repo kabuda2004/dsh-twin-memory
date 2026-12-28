@@ -102,7 +102,7 @@ The plugin ships with `enabled: false` and `injectCards: false` — after instal
 
 ## Status (honest)
 
-- **v0.1.2**, early but end-to-end: L0 capture, recall/expand/status tools, card injection, nightly distillation, self-review runner, four ledgers, legacy import, export/restore drills. This patch improves L1 ranking (direct terms over optional synonym expansion, answer-bearing object/predicate matches), volatile-fact tie-breaking toward newer snapshots, short-TTL active-fact caching, and opt-in live-capture noise filtering.
+- **v0.1.3**, early but end-to-end: L0 capture, recall/expand/status tools, card injection, nightly distillation, self-review runner, four ledgers, legacy import, export/restore drills. This patch improves L1 ranking (direct terms over optional synonym expansion, answer-bearing object/predicate matches), volatile-fact tie-breaking toward newer snapshots, short-TTL active-fact caching, and opt-in live-capture noise filtering.
 - 86 tests pass (including negative cases: future-schema rejection, temporal write guards, owner-authorization guards, noise demotion, reasoning-block leakage, and runtime-wrapper filtering), plus a synthetic 7-step demo.
 - Retrieval generalisation is validated only on small samples; the four-ledger loops (especially evolution and automated self-review) need more nights of evidence. It is infrastructure, not a silver bullet.
 - Roadmap: retrieval evaluation harness, packaging/distribution, richer distillation quality gates, cross-device restore rehearsal.
@@ -139,4 +139,4 @@ MIT
 - **本地优先**：Node 24 内置 SQLite，零运行时 npm 依赖，核心库不调云端；
 - **为中文检索设计**：FTS5 trigram + 两字词兜底，长问句自动拆词召回并重排。
 
-当前状态：v0.1.1，端到端可跑，84 个测试通过（含负向用例）+ 7 步合成演示；检索泛化仍待真实任务持续验证。详见上方英文说明与 `docs/`。欢迎按三个设计目标提建议——这份记忆体要陪很久，越早被拍砖越好。
+当前状态：v0.1.3，端到端可跑，86 个测试通过（含负向用例）+ 7 步合成演示，已声明兼容 DSH 0.3.0-rc.1 ~ 0.4.0-rc.1；检索泛化仍待真实任务持续验证。详见上方英文说明与 `docs/`。欢迎按三个设计目标提建议——这份记忆体要陪很久，越早被拍砖越好。
