@@ -1,5 +1,9 @@
 # Changelog
 
+
+## v0.1.3 (2026-12-28)
+
+- Declare `engines.dsh` `>=0.3.0-rc.1 <0.5.0-0`: compatibility with DSH 0.4.0-rc.1 audited line-by-line against the official upgrade guide (runtime surfaces in use — `session/event`, `tools.register`, `systemPrompt.section` — are unchanged in 0.4.0-rc.1; no removed package or renamed API is referenced). No code changes.
 ## 0.1.2 — 2026-12-21
 
 ### Retrieval and freshness
